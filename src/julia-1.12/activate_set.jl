@@ -6,12 +6,12 @@
 
 Activate the test enviroment of `pkg` (defaults to current enviroment).
 """
-function activate(pkg::AbstractString=current_pkg_name(); allow_reresolve=true)
+function activate(pkg::AbstractString=current_pkg_name(); allow_reresolve=true, subdir="test")
     ctx, pkgspec = ctx_and_pkgspec(pkg)
     # This needs to be first as `gen_target_project` fixes `pkgspec.path` if it is nothing
     sandbox_project_override = maybe_gen_project_override!(ctx, pkgspec)
 
-    sandbox_path = joinpath(pkgspec.path::String, "test")
+    sandbox_path = joinpath(pkgspec.path::String, subdir)
     sandbox_project = projectfile_path(sandbox_path)
 
     tmp = mktempdir()
@@ -63,7 +63,7 @@ function activate(pkg::AbstractString=current_pkg_name(); allow_reresolve=true)
     for source in values(temp_ctx.env.project.sources)
         isa(source, Dict) || continue
         haskey(source, "path") || continue
-        base_path = test_dir_has_project_file(temp_ctx, pkgspec) ? joinpath(pkgspec.path, "test") : pkgspec.path
+        base_path = test_dir_has_project_file(temp_ctx, pkgspec) ? joinpath(pkgspec.path, subdir) : pkgspec.path
         if !isabspath(source["path"])
             source["path"] = joinpath(base_path, source["path"])
         end
@@ -74,7 +74,7 @@ function activate(pkg::AbstractString=current_pkg_name(); allow_reresolve=true)
         @debug "Using _parent_ dep graph"
     catch err# TODO
         allow_reresolve || rethrow()
-        @debug exception=err
+        @debug exception = err
         @warn "Could not use exact versions of packages in manifest, re-resolving"
         temp_ctx.env.manifest.deps = Dict(
             uuid => entry for

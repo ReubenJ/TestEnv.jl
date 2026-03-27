@@ -9,12 +9,12 @@ However, this *is* useful for anyone doing something like making a alternative t
 `Pkg.test()`.
 Indeed this is basically extracted from what `Pkg.test()` does.
 """
-function activate(f, pkg::AbstractString=current_pkg_name(); allow_reresolve=true)
+function activate(f, pkg::AbstractString=current_pkg_name(); allow_reresolve=true, subdir="test")
     ctx, pkgspec = ctx_and_pkgspec(pkg)
 
     test_project_override = maybe_gen_project_override!(ctx, pkgspec)
     path = pkgspec.path::String
-    return sandbox(ctx, pkgspec, joinpath(path, "test"), test_project_override; allow_reresolve) do
+    return sandbox(ctx, pkgspec, joinpath(path, subdir), test_project_override; allow_reresolve) do
         flush(stdout)
         f()
     end
